@@ -77,14 +77,10 @@
         navigator.serviceWorker.controller || ready.active || registration.active
       );
       previouslyPrepared = prepared;
-      if (navigator.onLine && prepared) {
-        message('PJlite preparado para abrir sem internet. Suas fichas continuam salvas no navegador.');
-      } else if (navigator.onLine) {
-        message('Não foi possível concluir os arquivos offline. Abra novamente com internet.');
-      }
+      // Preparação silenciosa: não interromper a navegação normal no celular.
     } catch (error) {
       console.warn('[PJlite Offline] Não foi possível preparar o aplicativo:', error);
-      if (navigator.onLine) message('Não foi possível preparar o modo offline agora.');
+
     }
   });
 
@@ -93,7 +89,7 @@
     const ready = await requestPrepared(navigator.serviceWorker.controller);
     if (ready) {
       previouslyPrepared = true;
-      message('PJlite pronto para abrir sem internet.');
+
     }
   });
 })();

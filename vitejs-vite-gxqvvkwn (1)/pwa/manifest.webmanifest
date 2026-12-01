@@ -2,11 +2,11 @@
   "id": "/",
   "name": "PJlite — Fichas de RPG",
   "short_name": "PJlite",
-  "description": "Crie, organize e consulte suas fichas de RPG no celular e no computador.",
+  "description": "Crie e organize fichas de RPG no navegador. Acesso offline local opcional.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#111827",
   "theme_color": "#111827",
   "icons": [

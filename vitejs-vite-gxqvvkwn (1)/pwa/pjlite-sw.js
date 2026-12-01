@@ -29,7 +29,8 @@ const SAFE_CROSS_ORIGINS = new Set([
 
 function isAppNavigation(url) {
   // Não entregar a interface de fichas para links de ARG, autenticação, APIs etc.
-  return url.pathname === '/' || url.pathname === '/index.html';
+  const path=url.pathname.replace(/\/+$/,'')||'/';
+  return ['/','/index.html','/app','/fichas','/ameacas','/campanhas','/grupos','/chat','/online','/conta','/yconta','/sobre','/apoio','/suporte'].includes(path)||/^\/(?:y?conta)\/(?:sincronizacao|grupos|chat|recebidos|administracao)$/.test(path);
 }
 function isPublicStatic(url) {
   return url.pathname.startsWith('/assets/') ||

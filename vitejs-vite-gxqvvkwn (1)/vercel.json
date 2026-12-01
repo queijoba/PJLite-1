@@ -1,0 +1,60 @@
+{
+  "rewrites": [
+    {
+      "source": "/fichas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/campanhas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/grupos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/online",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/conta",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/conta/:tab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/yconta",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/yconta/:tab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ameacas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sobre",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/apoio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/suporte",
+      "destination": "/index.html"
+    }
+  ]
+}

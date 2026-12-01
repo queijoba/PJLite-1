@@ -92,6 +92,11 @@ assert.equal(status?.ready, true, 'somente sinalizar pronto após guardar o app'
 offline = true;
 assert.match(await (await requestOffline('/', 'navigate')).text(), /id="root"/,
   'app deve abrir sem conexão');
+for(const path of ['/app','/fichas','/ameacas','/campanhas','/conta','/conta/recebidos','/sobre','/apoio'])assert.match(await (await requestOffline(path,'navigate')).text(),/id="root"/,'rota offline: '+path);
+const manifest=JSON.parse(await readFile(new URL('./manifest.webmanifest',import.meta.url),'utf8'));
+assert.equal(manifest.display,'browser');
+const install=await readFile(new URL('./pjlite-install.js',import.meta.url),'utf8');
+assert.ok(!install.includes('.prompt()')&&!install.includes('location.assign')&&!install.includes('createElement'),'Sem instalação ou redirecionamento automático');
 assert.match(await (await requestOffline('/assets/index-test.js', 'cors')).text(),
   /offline/, 'bundle JS deve estar no cache');
 assert.match(await (await requestOffline('/assets/index-test.css', 'cors')).text(),

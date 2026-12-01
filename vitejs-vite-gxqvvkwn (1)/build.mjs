@@ -9,12 +9,12 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='59c7e61bd725cb9bd3116007a8b58676a7a27d4f';
+const RELEASE_BUILD='4250cd5f24935b3e11ef22642774204632cb97c5';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const archive=join(tmpdir(),'pjlite-production-dist.tar.gz');
 const out='dist';
 
-console.log(`PJ Lite: baixando snapshot oficial 1.1.9v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
+console.log(`PJ Lite: baixando snapshot oficial 1.3.0v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
 const response=await fetch(SNAPSHOT,{redirect:'follow',cache:'no-store'});
 if(!response.ok) throw new Error(`Falha ao baixar snapshot (${response.status}).`);
 await writeFile(archive,Buffer.from(await response.arrayBuffer()));
@@ -23,17 +23,14 @@ await mkdir(out,{recursive:true});
 execFileSync('tar',['-xzf',archive,'-C',out,'--strip-components=1'],{stdio:'inherit'});
 const marker=await readFile(join(out,'.pjlite-release'),'utf8').catch(()=> '');
 if(
- !marker.includes('PJ Lite 1.1.9v Alpha') ||
- !marker.includes('Source: bb53dd244ec0cd13e3ce8241d7018765c24a977d')
-) throw new Error('Snapshot de produção não corresponde à versão 1.1.9 validada.');
+ !marker.includes('PJ Lite 1.3.0v Alpha') ||
+ !marker.includes('Source: cce6b6deb5d4dbd615e24b0dcfa6a8ba925a1cfc')
+) throw new Error('Snapshot de produção não corresponde à versão 1.3.0 validada.');
 console.log(marker.trim());
 // O snapshot de produção é baixado acima. A camada PWA é mantida aqui
 // para não depender de alterações manuais na branch production-dist.
 const pwaHead = [
   '    <link rel="manifest" href="/manifest.webmanifest">',
-  '    <meta name="mobile-web-app-capable" content="yes">',
-  '    <meta name="apple-mobile-web-app-capable" content="yes">',
-  '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
   '    <link rel="apple-touch-icon" href="/pjlite-icon-192.webp">',
   '    <script defer src="/pjlite-install.js"></script>',
   '    <script defer src="/pjlite-offline.js"></script>'
@@ -60,6 +57,6 @@ execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {std
 for (const {filename, base64} of HE_ICON_ASSETS) {
   await writeFile(join(out, filename), Buffer.from(base64, 'base64'));
 }
-console.log('PJ Lite: PWA e modo offline básico instalados no dist (arquivos, cache e ícones He).');
+console.log('PJ Lite: navegador por padrão e modo offline básico preservado. Sem banner de instalação automático.');
 
 console.log('PJ Lite: snapshot de produção pronto em dist/.');
