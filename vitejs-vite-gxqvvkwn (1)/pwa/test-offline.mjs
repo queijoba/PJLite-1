@@ -16,7 +16,7 @@ const files = new Map([
 ]);
 const staticPaths = [
   '/manifest.webmanifest', '/pjlite-install.js', '/pjlite-offline.js',
-  '/pjlite-icon-192.webp', '/pjlite-icon-512.webp', '/favicon.svg', '/icons.svg',
+  '/pjlite-icon-192.png', '/pjlite-icon-512.png', '/favicon.svg', '/icons.svg',
   '/system-icons/3det.webp', '/system-icons/dnd5e.webp',
   '/system-icons/dragonbane.webp', '/system-icons/fabula.webp',
   '/system-icons/som6.webp'
@@ -95,6 +95,10 @@ assert.match(await (await requestOffline('/', 'navigate')).text(), /id="root"/,
 for(const path of ['/app','/fichas','/ameacas','/campanhas','/conta','/conta/recebidos','/sobre','/apoio'])assert.match(await (await requestOffline(path,'navigate')).text(),/id="root"/,'rota offline: '+path);
 const manifest=JSON.parse(await readFile(new URL('./manifest.webmanifest',import.meta.url),'utf8'));
 assert.equal(manifest.display,'browser');
+const {BRAND_SVG,renderBrandPng}=await import('./brand-icons.mjs');
+assert(BRAND_SVG.includes('M24 3 43 14 43 34'));
+for(const size of [192,512]){const png=renderBrandPng(size);assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);assert(manifest.icons.some(i=>i.src==='/pjlite-icon-'+size+'.png'&&i.type==='image/png'));}
+console.log('PJ Lite: identidade geométrica e dimensões dos ícones verificadas.');
 const install=await readFile(new URL('./pjlite-install.js',import.meta.url),'utf8');
 assert.ok(!install.includes('.prompt()')&&!install.includes('location.assign')&&!install.includes('createElement'),'Sem instalação ou redirecionamento automático');
 assert.match(await (await requestOffline('/assets/index-test.js', 'cors')).text(),

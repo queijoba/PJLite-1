@@ -1,4 +1,4 @@
-import { HE_ICON_ASSETS } from './pwa/he-icons.mjs';
+import { BRAND_SVG, renderBrandPng } from './pwa/brand-icons.mjs';
 import { mkdir, rm, writeFile, readFile, copyFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -31,13 +31,14 @@ console.log(marker.trim());
 // para não depender de alterações manuais na branch production-dist.
 const pwaHead = [
   '    <link rel="manifest" href="/manifest.webmanifest">',
-  '    <link rel="apple-touch-icon" href="/pjlite-icon-192.webp">',
+  '    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=dado-1">',
+  '    <link rel="apple-touch-icon" href="/pjlite-icon-192.png">',
   '    <script defer src="/pjlite-install.js"></script>',
   '    <script defer src="/pjlite-offline.js"></script>'
 ].join('\n');
 
 const htmlPath = join(out, 'index.html');
-const html = await readFile(htmlPath, 'utf8');
+const html = (await readFile(htmlPath, 'utf8')).replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
 if (!/<\/head>/i.test(html)) {
   throw new Error('Snapshot PJlite sem fechamento de <head>, PWA não injetada.');
 }
@@ -50,13 +51,13 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand1'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
-for (const {filename, base64} of HE_ICON_ASSETS) {
-  await writeFile(join(out, filename), Buffer.from(base64, 'base64'));
-}
+await writeFile(join(out,'favicon.svg'),BRAND_SVG,'utf8');
+for(const size of [192,512])await writeFile(join(out,'pjlite-icon-'+size+'.png'),renderBrandPng(size));
+console.log('PJ Lite: ícones geométricos SVG e PNG 192/512 gerados.');
 console.log('PJ Lite: navegador por padrão e modo offline básico preservado. Sem banner de instalação automático.');
 
 console.log('PJ Lite: snapshot de produção pronto em dist/.');
