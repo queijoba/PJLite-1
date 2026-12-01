@@ -51,13 +51,13 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand1'), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
 await writeFile(join(out,'favicon.svg'),BRAND_SVG,'utf8');
 for(const size of [192,512])await writeFile(join(out,'pjlite-icon-'+size+'.png'),renderBrandPng(size));
 console.log('PJ Lite: ícones geométricos SVG e PNG 192/512 gerados.');
-console.log('PJ Lite: navegador por padrão e modo offline básico preservado. Sem banner de instalação automático.');
+console.log('PJ Lite: modo offline preservado. Instalação voluntária disponível em Sobre.');
 
 console.log('PJ Lite: snapshot de produção pronto em dist/.');
