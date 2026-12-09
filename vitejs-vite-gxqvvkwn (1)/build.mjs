@@ -9,12 +9,12 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='fe4a93e0f8df42b698bea7ceac459a0eca89f5eb';
+const RELEASE_BUILD='407be5e9bbfe1ca4b305879c05512bef1c5e2c87';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const archive=join(tmpdir(),'pjlite-production-dist.tar.gz');
 const out='dist';
 
-console.log(`PJ Lite: baixando snapshot oficial 1.3.0v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
+console.log(`PJ Lite: baixando snapshot oficial 1.3.4v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
 const response=await fetch(SNAPSHOT,{redirect:'follow',cache:'no-store'});
 if(!response.ok) throw new Error(`Falha ao baixar snapshot (${response.status}).`);
 await writeFile(archive,Buffer.from(await response.arrayBuffer()));
@@ -23,9 +23,9 @@ await mkdir(out,{recursive:true});
 execFileSync('tar',['-xzf',archive,'-C',out,'--strip-components=1'],{stdio:'inherit'});
 const marker=await readFile(join(out,'.pjlite-release'),'utf8').catch(()=> '');
 if(
- !marker.includes('PJ Lite 1.3.0v Alpha') ||
- !marker.includes('Source: eeb1f85219b57115e8999e3e43729fc68127baba')
-) throw new Error('Snapshot de produção não corresponde à versão 1.3.0 validada.');
+ !marker.includes('PJ Lite 1.3.4v Alpha') ||
+ !marker.includes('Source: 7e13f1111c71957e52ebd5b755f75f3a8b7db9b3')
+) throw new Error('Snapshot de produção não corresponde à versão 1.3.4 validada.');
 console.log(marker.trim());
 // O snapshot de produção é baixado acima. A camada PWA é mantida aqui
 // para não depender de alterações manuais na branch production-dist.
