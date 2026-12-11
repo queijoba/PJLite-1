@@ -9,7 +9,7 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='264d695020005407634666ca8b6bbbd9b7a7ef49';
+const RELEASE_BUILD='250b9a428420e19a658d64779b8771b9ea4acd9b';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const archive=join(tmpdir(),'pjlite-production-dist.tar.gz');
 const out='dist';
@@ -24,7 +24,7 @@ execFileSync('tar',['-xzf',archive,'-C',out,'--strip-components=1'],{stdio:'inhe
 const marker=await readFile(join(out,'.pjlite-release'),'utf8').catch(()=> '');
 if(
  !marker.includes('PJ Lite 1.3.4v Alpha') ||
- !marker.includes('Source: df95cf75455ea3ebdecc2328d3a9efedeb601a03')
+ !marker.includes('Source: 07df58a11d30c8a7076f4221a5f69dce9b1668f9')
 ) throw new Error('Snapshot de produção não corresponde à versão 1.3.4 validada.');
 console.log(marker.trim());
 // O snapshot de produção é baixado acima. A camada PWA é mantida aqui
