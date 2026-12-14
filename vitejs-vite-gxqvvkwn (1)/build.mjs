@@ -9,14 +9,14 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='08d6b949129d00de54583c53e1e514628951c9b0';
+const RELEASE_BUILD='a7fe2bdc9ef0ce2b37033e69bd495b10882efeaf';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const sourceDir=await mkdtemp(join(tmpdir(),'pjlite-source-'));
 const archive=join(sourceDir,'source.tar.gz');
 const source=join(sourceDir,'src');
 const out='dist';
 try {
- console.log(`PJ Lite: compilando fonte oficial 1.3.9v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
+ console.log(`PJ Lite: compilando fonte oficial 1.4.0v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
  const response=await fetch(SNAPSHOT,{redirect:'follow',cache:'no-store'});
  if(!response.ok) throw new Error(`Falha ao baixar fonte (${response.status}).`);
  await writeFile(archive,Buffer.from(await response.arrayBuffer()));
@@ -28,7 +28,7 @@ try {
  await readFile(join(built,'index.html'),'utf8');
  await rm(out,{recursive:true,force:true});
  await cp(built,out,{recursive:true});
- await writeFile(join(out,'.pjlite-release'),`PJ Lite 1.3.9v Alpha\nSource: ${RELEASE_BUILD}\n`,'utf8');
+ await writeFile(join(out,'.pjlite-release'),`PJ Lite 1.4.0v Alpha\nSource: ${RELEASE_BUILD}\n`,'utf8');
 } finally {
  await rm(sourceDir,{recursive:true,force:true});
 }
@@ -59,7 +59,7 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1-campaign1'), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1-campaign1-banners140'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
