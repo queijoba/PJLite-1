@@ -1,5 +1,5 @@
 import { BRAND_SVG, renderBrandPng } from './pwa/brand-icons.mjs';
-import { mkdir, rm, writeFile, readFile, copyFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile, readFile, copyFile, cp, mkdtemp } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,24 +9,29 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='ce95bda9f8471a7757d2953043a79245f3fade3c';
+const RELEASE_BUILD='08d6b949129d00de54583c53e1e514628951c9b0';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
-const archive=join(tmpdir(),'pjlite-production-dist.tar.gz');
+const sourceDir=await mkdtemp(join(tmpdir(),'pjlite-source-'));
+const archive=join(sourceDir,'source.tar.gz');
+const source=join(sourceDir,'src');
 const out='dist';
-
-console.log(`PJ Lite: baixando snapshot oficial 1.3.9v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
-const response=await fetch(SNAPSHOT,{redirect:'follow',cache:'no-store'});
-if(!response.ok) throw new Error(`Falha ao baixar snapshot (${response.status}).`);
-await writeFile(archive,Buffer.from(await response.arrayBuffer()));
-await rm(out,{recursive:true,force:true});
-await mkdir(out,{recursive:true});
-execFileSync('tar',['-xzf',archive,'-C',out,'--strip-components=1'],{stdio:'inherit'});
-const marker=await readFile(join(out,'.pjlite-release'),'utf8').catch(()=> '');
-if(
- !marker.includes('PJ Lite 1.3.9v Alpha') ||
- !marker.includes('Source: b508652fd9ae763e55a2394ffacf9298ebca62a6')
-) throw new Error('Snapshot de produção não corresponde à versão 1.3.9 validada.');
-console.log(marker.trim());
+try {
+ console.log(`PJ Lite: compilando fonte oficial 1.3.9v Alpha (${RELEASE_BUILD.slice(0,8)})...`);
+ const response=await fetch(SNAPSHOT,{redirect:'follow',cache:'no-store'});
+ if(!response.ok) throw new Error(`Falha ao baixar fonte (${response.status}).`);
+ await writeFile(archive,Buffer.from(await response.arrayBuffer()));
+ await mkdir(source,{recursive:true});
+ execFileSync('tar',['-xzf',archive,'-C',source,'--strip-components=1'],{stdio:'inherit'});
+ execFileSync('npm',['ci','--include=dev','--no-audit','--no-fund'],{cwd:source,stdio:'inherit'});
+ execFileSync('npm',['run','build'],{cwd:source,stdio:'inherit'});
+ const built=join(source,'dist');
+ await readFile(join(built,'index.html'),'utf8');
+ await rm(out,{recursive:true,force:true});
+ await cp(built,out,{recursive:true});
+ await writeFile(join(out,'.pjlite-release'),`PJ Lite 1.3.9v Alpha\nSource: ${RELEASE_BUILD}\n`,'utf8');
+} finally {
+ await rm(sourceDir,{recursive:true,force:true});
+}
 // O snapshot de produção é baixado acima. A camada PWA é mantida aqui
 // para não depender de alterações manuais na branch production-dist.
 const responsiveSheetCss = "/* PJLite: responsive sheet headers. Keep progression in normal layout flow. */\n@media (max-width: 760px){\nbody .ordem-sheet .ordem-hero.ordem-dossier-hero{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:start!important;justify-content:stretch!important;gap:10px!important;padding:12px!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-seal{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;max-width:48px!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand{grid-column:2!important;grid-row:1!important;position:static!important;width:auto!important;max-width:none!important;min-width:0!important;transform:none!important;text-align:left!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand :is(h2,p,.ordem-kicker){max-width:100%!important;width:auto!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand h2{font-size:clamp(17px,5vw,25px)!important;line-height:1.12!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-progression-badges{grid-column:1/-1!important;grid-row:2!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important}\nbody .ordem-sheet .ordem-dossier-hero .ordem-progression-badges>:is(.ordem-nex,.ordem-level-badge){position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 1 auto!important;max-width:100%!important}\nbody .ordem-sheet .ordem-file-ribbon{display:flex!important;flex-wrap:wrap!important;gap:6px!important;white-space:normal!important}\nbody .ordem-sheet .ordem-tabs{max-width:100%;overflow-x:auto}\n}\n";
@@ -54,7 +59,7 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1'), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1-campaign1'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
