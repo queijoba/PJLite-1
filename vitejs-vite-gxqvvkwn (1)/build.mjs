@@ -29,7 +29,10 @@ if(
 console.log(marker.trim());
 // O snapshot de produção é baixado acima. A camada PWA é mantida aqui
 // para não depender de alterações manuais na branch production-dist.
+const responsiveSheetCss = "/* PJLite: responsive sheet headers. Keep progression in normal layout flow. */\n@media (max-width: 760px){\nbody .ordem-sheet .ordem-hero.ordem-dossier-hero{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:start!important;justify-content:stretch!important;gap:10px!important;padding:12px!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-seal{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;max-width:48px!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand{grid-column:2!important;grid-row:1!important;position:static!important;width:auto!important;max-width:none!important;min-width:0!important;transform:none!important;text-align:left!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand :is(h2,p,.ordem-kicker){max-width:100%!important;width:auto!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-dossier-brand h2{font-size:clamp(17px,5vw,25px)!important;line-height:1.12!important}\nbody .ordem-sheet .ordem-dossier-hero>.ordem-progression-badges{grid-column:1/-1!important;grid-row:2!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important}\nbody .ordem-sheet .ordem-dossier-hero .ordem-progression-badges>:is(.ordem-nex,.ordem-level-badge){position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 1 auto!important;max-width:100%!important}\nbody .ordem-sheet .ordem-file-ribbon{display:flex!important;flex-wrap:wrap!important;gap:6px!important;white-space:normal!important}\nbody .ordem-sheet .ordem-tabs{max-width:100%;overflow-x:auto}\n}\n";
+await writeFile(join(out,'pjlite-sheet-mobile.css'),responsiveSheetCss,'utf8');
 const pwaHead = [
+  '    <link rel="stylesheet" href="/pjlite-sheet-mobile.css?v=1">',
   '    <link rel="manifest" href="/manifest.webmanifest">',
   '    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=dado-1">',
   '    <link rel="apple-touch-icon" href="/pjlite-icon-192.png">',
@@ -51,7 +54,7 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install'), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
