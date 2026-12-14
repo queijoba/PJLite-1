@@ -22,7 +22,7 @@ try {
  await writeFile(archive,Buffer.from(await response.arrayBuffer()));
  await mkdir(source,{recursive:true});
  execFileSync('tar',['-xzf',archive,'-C',source,'--strip-components=1'],{stdio:'inherit'});
- execFileSync('npm',['ci','--include=dev','--no-audit','--no-fund'],{cwd:source,stdio:'inherit'});
+ execFileSync('npm',['install','--include=dev','--no-audit','--no-fund'],{cwd:source,stdio:'inherit'});
  execFileSync('npm',['run','build'],{cwd:source,stdio:'inherit'});
  const built=join(source,'dist');
  await readFile(join(built,'index.html'),'utf8');
