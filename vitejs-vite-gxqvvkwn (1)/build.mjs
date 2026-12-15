@@ -9,7 +9,7 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='12741b56d03721018090388c87784faebc2b269c';
+const RELEASE_BUILD='a282f9fe0e90670fc3b63752603658adb1678400';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const sourceDir=await mkdtemp(join(tmpdir(),'pjlite-source-'));
 const archive=join(sourceDir,'source.tar.gz');
@@ -59,7 +59,7 @@ for (const filename of ['manifest.webmanifest', 'pjlite-install.js', 'pjlite-off
   await copyFile(new URL('./pwa/' + filename, import.meta.url), join(out, filename));
 }
 const serviceWorkerSource = await readFile(new URL('./pwa/pjlite-sw.js', import.meta.url), 'utf8');
-await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1-campaign1-banners140-achievements1-combat2-token1-grid2-mobile2-campaign144-quests1'), 'utf8');
+await writeFile(join(out, 'pjlite-sw.js'), serviceWorkerSource.replace('__PJLITE_RELEASE__', RELEASE_BUILD.slice(0, 12)+'-brand2-install-mobile1-campaign1-banners140-achievements1-combat2-token1-grid2-mobile2-campaign144-quests1-banner2'), 'utf8');
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-sw.js')], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', join(out, 'pjlite-offline.js')], {stdio:'inherit'});
 
