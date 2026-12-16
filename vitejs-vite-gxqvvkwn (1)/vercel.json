@@ -59,6 +59,10 @@
     {
       "source": "/materiais",
       "destination": "/index.html"
+    },
+    {
+      "source": "/forum",
+      "destination": "/index.html"
     }
   ]
 }
