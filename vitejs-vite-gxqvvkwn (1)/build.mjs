@@ -9,7 +9,7 @@ import { join } from 'node:path';
 // quando o branch production-dist recebe uma correção mantendo o mesmo nome.
 // Testa o cache offline em uma simulação de queda de rede antes do deploy.
 execFileSync(process.execPath, ['pwa/test-offline.mjs'], {stdio: 'inherit'});
-const RELEASE_BUILD='f9e2b2b270b55e82cd26233eb4f3679c698629aa';
+const RELEASE_BUILD='842077776487fb192bad8bc5f8aa28489b334ef7';
 const SNAPSHOT=`https://codeload.github.com/queijoba/litetester1/tar.gz/${RELEASE_BUILD}`;
 const sourceDir=await mkdtemp(join(tmpdir(),'pjlite-source-'));
 const archive=join(sourceDir,'source.tar.gz');
