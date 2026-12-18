@@ -2,7 +2,7 @@
 
 **Versão atual:** 1.4.9v Alpha
 
-Fonte oficial: [queijoba/litetester1](https://github.com/queijoba/litetester1/commit/43a6d2a04769ba99a51c1e2017afb937973ae7e2).
+Fonte oficial: [queijoba/litetester1](https://github.com/queijoba/litetester1/commit/e02276ce0e7b304973ea61bc0423ae59bc3284c2).
 
 Novidades, log completo e guias de uso atualizados. O build baixa a revisão de fonte indicada em build.mjs, valida o projeto e aplica a camada PWA.
 
