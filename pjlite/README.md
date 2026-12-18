@@ -1,3 +1,13 @@
+# PJ Lite produção
+
+**Versão atual:** 1.4.9v Alpha
+
+Fonte oficial: [queijoba/litetester1](https://github.com/queijoba/litetester1/commit/c37cbecddae75e7fda53772a266210c259f19d37).
+
+Novidades, log completo e guias de uso atualizados. O build baixa a revisão de fonte indicada em build.mjs, valida o projeto e aplica a camada PWA.
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
