@@ -67,6 +67,10 @@
     {
       "source": "/forum",
       "destination": "/index.html"
+    },
+    {
+      "source": "/biblioteca",
+      "destination": "/index.html"
     }
   ]
 }
