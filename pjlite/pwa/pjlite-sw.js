@@ -3,7 +3,7 @@
  * armazenamento local atual do PJlite. Nada de dados da Conta Lite é enviado
  * ou enfileirado para sincronização automaticamente.
  */
-const VERSION = '__PJLITE_RELEASE__-offline-v1';
+const VERSION = '__PJLITE_RELEASE__-offline-v2';
 const CORE_CACHE = 'pjlite-pwa-core-' + VERSION;
 const RUNTIME_CACHE = 'pjlite-pwa-runtime-' + VERSION;
 const OWN_PREFIX = 'pjlite-pwa-';
@@ -30,7 +30,7 @@ const SAFE_CROSS_ORIGINS = new Set([
 function isAppNavigation(url) {
   // Não entregar a interface de fichas para links de ARG, autenticação, APIs etc.
   const path=url.pathname.replace(/\/+$/,'')||'/';
-  return ['/','/index.html','/app','/fichas','/ameacas','/campanhas','/grupos','/chat','/online','/conta','/yconta','/sobre','/apoio','/suporte'].includes(path)||/^\/(?:y?conta)\/(?:sincronizacao|grupos|chat|recebidos|administracao)$/.test(path);
+  return ['/','/index.html','/app','/fichas','/ameacas','/biblioteca','/forum','/materiais','/campanhas','/grupos','/chat','/online','/conta','/yconta','/sobre','/apoio','/suporte'].includes(path)||/^\/(?:y?conta)\/(?:sincronizacao|grupos|chat|recebidos|forum|administracao)$/.test(path);
 }
 function isPublicStatic(url) {
   return url.pathname.startsWith('/assets/') ||
